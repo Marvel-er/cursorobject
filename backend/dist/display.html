@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字展示页面</title>
+    <style>
+        body {
+            font-family: monospace;
+            font-size: 16px;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+        #app {
+            margin: 0;
+            padding: 0;
+        }
+        .number-group {
+            margin: 0;
+            padding: 0;
+        }
+        .group-title, .group-numbers {
+            font-family: monospace;
+            font-size: 16px;
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+            display: block;
+        }
+        .group-numbers {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 数字组将通过JavaScript动态生成 -->
+    </div>
+
+    <!-- 引入Socket.IO客户端 -->
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    
+    <script>
+        // 初始化WebSocket连接
+        const socket = io();
+        const appElement = document.getElementById('app');
+        
+        // 连接成功时
+        socket.on('connect', () => {
+            console.log('已连接到服务器');
+        });
+        
+        // 接收初始数据
+        socket.on('initialData', (data) => {
+            updateDisplay(data);
+        });
+        
+        // 接收实时更新数据
+        socket.on('numbersUpdated', (data) => {
+            updateDisplay(data);
+        });
+        
+        // 更新显示
+        function updateDisplay(data) {
+            // 清空现有内容
+            appElement.innerHTML = '';
+            
+            // 为每个数字组创建HTML元素
+            data.forEach(group => {
+                const groupElement = document.createElement('div');
+                groupElement.className = 'number-group';
+                
+                const titleElement = document.createElement('div');
+                titleElement.className = 'group-title';
+                titleElement.textContent = group.name;
+                
+                const numbersElement = document.createElement('div');
+                numbersElement.className = 'group-numbers';
+                numbersElement.textContent = group.numbers;
+                
+                groupElement.appendChild(titleElement);
+                groupElement.appendChild(numbersElement);
+                appElement.appendChild(groupElement);
+            });
+        }
+        
+        // 连接断开时
+        socket.on('disconnect', () => {
+            console.log('与服务器断开连接');
+        });
+    </script>
+</body>
+</html>
